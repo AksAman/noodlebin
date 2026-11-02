@@ -1,7 +1,12 @@
 @import "tailwindcss";
+@import "./looks.css";
 
 :root {
   color-scheme: light;
+  /* Component shape tokens – overridden per look */
+  --card-radius: 0.5rem;
+  --pill-radius: 9999px;
+  --card-ring: 1px solid var(--line);
   --bg: oklch(0.975 0.004 75);
   --surface: oklch(0.993 0.003 75);
   --sunken: oklch(0.948 0.005 75);
@@ -26,46 +31,61 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: oklch(0.175 0.005 60);
-  --surface: oklch(0.21 0.006 60);
-  --sunken: oklch(0.15 0.005 60);
-  --fg: oklch(0.93 0.006 75);
-  --muted: oklch(0.72 0.008 75);
-  --subtle: oklch(0.62 0.008 75);
-  --line: oklch(0.285 0.006 60);
-  --line-strong: oklch(0.37 0.008 60);
-  --accent-hover: oklch(0.77 0.15 56);
-  --accent-fg: oklch(0.8 0.12 60);
+  /* Graph-Dark shape: hard corners in dark mode */
+  --card-radius: 0;
+  --pill-radius: 0.125rem;
+  /* Graph-Dark palette: deep carbon graphite, warm cream */
+  --bg: oklch(0.108 0.003 55);
+  --surface: oklch(0.145 0.003 58);
+  --sunken: oklch(0.072 0.002 55);
+  --fg: oklch(0.935 0.009 80);
+  --muted: oklch(0.67 0.007 75);
+  --subtle: oklch(0.50 0.005 70);
+  --line: oklch(0.188 0.003 60);
+  --line-strong: oklch(0.268 0.004 60);
+  /* Accent = shader orange (functional: focus, CTAs) */
+  --accent: oklch(0.72 0.17 32);
+  --accent-hover: oklch(0.76 0.15 35);
+  /* accent-fg is for link text: warm but not vivid — let tree dots own the orange */
+  --accent-fg: oklch(0.76 0.07 50);
+  --accent-ink: oklch(0.10 0.04 40);
   --danger-fg: oklch(0.8 0.1 25);
   --danger-bg: oklch(0.28 0.06 25);
   --warn-fg: oklch(0.86 0.09 90);
   --warn-bg: oklch(0.3 0.05 85);
-  --tree-shader: oklch(0.74 0.15 145);
-  --tree-geometry: oklch(0.76 0.11 180);
-  --tree-compositor: oklch(0.72 0.12 255);
+  /* Vivid Blender socket colours: shader orange, geo teal, compositor blue */
+  --tree-shader: oklch(0.75 0.20 32);
+  --tree-geometry: oklch(0.74 0.16 178);
+  --tree-compositor: oklch(0.72 0.16 255);
 }
 
 /* Keep in sync with [data-theme="dark"]: CSS cannot share a block across a media query. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: oklch(0.175 0.005 60);
-    --surface: oklch(0.21 0.006 60);
-    --sunken: oklch(0.15 0.005 60);
-    --fg: oklch(0.93 0.006 75);
-    --muted: oklch(0.72 0.008 75);
-    --subtle: oklch(0.62 0.008 75);
-    --line: oklch(0.285 0.006 60);
-    --line-strong: oklch(0.37 0.008 60);
-    --accent-hover: oklch(0.77 0.15 56);
-    --accent-fg: oklch(0.8 0.12 60);
+    /* Graph-Dark shape: hard corners in dark mode */
+    --card-radius: 0;
+    --pill-radius: 0.125rem;
+    /* Graph-Dark palette */
+    --bg: oklch(0.108 0.003 55);
+    --surface: oklch(0.145 0.003 58);
+    --sunken: oklch(0.072 0.002 55);
+    --fg: oklch(0.935 0.009 80);
+    --muted: oklch(0.67 0.007 75);
+    --subtle: oklch(0.50 0.005 70);
+    --line: oklch(0.188 0.003 60);
+    --line-strong: oklch(0.268 0.004 60);
+    --accent: oklch(0.72 0.17 32);
+    --accent-hover: oklch(0.76 0.15 35);
+    --accent-fg: oklch(0.76 0.07 50);
+    --accent-ink: oklch(0.10 0.04 40);
     --danger-fg: oklch(0.8 0.1 25);
     --danger-bg: oklch(0.28 0.06 25);
     --warn-fg: oklch(0.86 0.09 90);
     --warn-bg: oklch(0.3 0.05 85);
-    --tree-shader: oklch(0.74 0.15 145);
-    --tree-geometry: oklch(0.76 0.11 180);
-    --tree-compositor: oklch(0.72 0.12 255);
+    --tree-shader: oklch(0.75 0.20 32);
+    --tree-geometry: oklch(0.74 0.16 178);
+    --tree-compositor: oklch(0.72 0.16 255);
   }
 }
 
@@ -101,6 +121,22 @@
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Token-driven shape utilities. These read --card-radius / --pill-radius so
+   different looks can override shapes without touching component markup. */
+@utility card-radius {
+  border-radius: var(--card-radius);
+}
+@utility card-radius-t {
+  border-top-left-radius: var(--card-radius);
+  border-top-right-radius: var(--card-radius);
+}
+@utility pill-radius {
+  border-radius: var(--pill-radius);
+}
+@utility card-ring {
+  border: var(--card-ring);
 }
 
 @layer base {

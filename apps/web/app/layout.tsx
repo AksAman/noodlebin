@@ -59,11 +59,13 @@ export default async function RootLayout({
 }) {
   const headerList = await headers();
   const embed = headerList.get("x-noodlebin-embed") === "1";
+  const look = headerList.get("x-noodlebin-look") as "a" | "b" | "c" | null;
   const session = embed ? null : await getRequestSession();
   return (
     <html
       lang="en"
       className={`h-full ${display.variable} ${sans.variable} ${mono.variable}`}
+      data-look={look ?? undefined}
       suppressHydrationWarning
     >
       <head>

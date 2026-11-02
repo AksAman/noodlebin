@@ -88,7 +88,7 @@ export function SiteNav() {
             </Link>
           ) : (
             <Link
-              className="shrink-0 rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-fg no-underline hover:border-fg"
+              className="shrink-0 card-radius border border-line-strong bg-surface px-2.5 py-1.5 text-fg no-underline hover:border-fg"
               href="/sign-in"
               aria-current={pathname === "/sign-in" ? "page" : undefined}
             >

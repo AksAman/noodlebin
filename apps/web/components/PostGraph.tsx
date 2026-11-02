@@ -13,10 +13,9 @@ import { Kbd, useModKey } from "@/components/Keys"
 import { PayloadFallback } from "@/components/PayloadFallback"
 import { PostOwnerActions } from "@/components/PostOwnerActions"
 import { SharePost } from "@/components/SharePost"
-import { PostEmbeds, XGlyph } from "@/components/PostEmbeds"
+import { PostEmbeds } from "@/components/PostEmbeds"
 import { ShaderCover } from "@/components/ShaderCover"
 import { BRAND_NAME } from "@/lib/brand"
-import { creator } from "@/lib/creator"
 import { btnAccent, btnGhost, canvas, cn, notice as noticeClass, treeDotClass, treeEditorName } from "@/lib/ui"
 import Link from "next/link"
 import { useCallback, useRef, useState } from "react"
@@ -160,15 +159,6 @@ export function PostGraph({
           </div>
         </div>
 
-        <a
-          href={creator.xUrl}
-          target="_blank"
-          rel="noopener noreferrer me"
-          className="group mt-auto flex items-center gap-2 border-t border-line pt-5 text-[12px] text-subtle no-underline transition-colors duration-150 hover:text-fg"
-        >
-          <XGlyph className="size-3.5" />
-          {BRAND_NAME} is made by <span className="font-medium text-muted group-hover:text-fg">@{creator.handle}</span>
-        </a>
       </aside>
 
       <div className={cn(canvas, "min-h-[70vh] md:min-h-0")} data-theme="dark">

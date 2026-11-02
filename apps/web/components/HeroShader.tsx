@@ -80,7 +80,9 @@ function compile(
   return shader;
 }
 
-export function HeroShader({ className }: { className?: string }) {
+export type HeroShaderTone = "default" | "mono" | "riso";
+
+export function HeroShader({ className, tone = "default" }: { className?: string; tone?: HeroShaderTone }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -93,14 +95,14 @@ export function HeroShader({ className }: { className?: string }) {
     });
     if (!gl) return;
 
-    let teardown = setup(canvas, gl);
+    let teardown = setup(canvas, gl, tone);
     const onLost = (event: Event) => {
       event.preventDefault();
       teardown();
       teardown = () => {};
     };
     const onRestored = () => {
-      teardown = setup(canvas, gl);
+      teardown = setup(canvas, gl, tone);
     };
     canvas.addEventListener("webglcontextlost", onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
@@ -109,7 +111,7 @@ export function HeroShader({ className }: { className?: string }) {
       canvas.removeEventListener("webglcontextrestored", onRestored);
       teardown();
     };
-  }, []);
+  }, [tone]);
 
   return (
     <canvas
@@ -123,7 +125,8 @@ export function HeroShader({ className }: { className?: string }) {
 /** Builds the program and render loop on a live context. The context itself is never destroyed: a canvas only ever gets one, and remounts reuse it. */
 function setup(
   canvas: HTMLCanvasElement,
-  gl: WebGL2RenderingContext
+  gl: WebGL2RenderingContext,
+  tone: HeroShaderTone = "default",
 ): () => void {
   if (gl.isContextLost()) return () => {};
   const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
@@ -165,13 +168,26 @@ function setup(
   gl.uniform2f(u("uDim"), ...params.dim);
   gl.uniform2f(u("uLitRange"), ...params.litRange);
 
-  /* The unlit grid dots take the theme's line color instead of the graph's dark gray, so they read on light backgrounds too. */
+  /* The unlit grid dots take the theme's line color instead of the graph's dark gray, so they read on light backgrounds too.
+     "mono" keeps the same neutral base; "riso" blends in a hint of the accent spot colour. */
   const applyTheme = () => {
     const styles = getComputedStyle(document.documentElement);
-    const base = cssColor(
-      styles.getPropertyValue("--line-strong").trim() || "#888"
-    ).map(toLinear) as [number, number, number];
-    gl.uniform3f(u("uBase"), ...base);
+    const rawLine = styles.getPropertyValue("--line-strong").trim() || "#888";
+    if (tone === "riso") {
+      // Mix line-strong 80% with accent 20% so dots carry a faint spot-colour cast.
+      const lineRgb = cssColor(rawLine).map(toLinear) as [number, number, number];
+      const accentRgb = cssColor(styles.getPropertyValue("--accent").trim() || rawLine).map(toLinear) as [number, number, number];
+      const base: [number, number, number] = [
+        lineRgb[0] * 0.8 + accentRgb[0] * 0.2,
+        lineRgb[1] * 0.8 + accentRgb[1] * 0.2,
+        lineRgb[2] * 0.8 + accentRgb[2] * 0.2,
+      ];
+      gl.uniform3f(u("uBase"), ...base);
+    } else {
+      // "default" and "mono" – look tokens already set the right line-strong value.
+      const base = cssColor(rawLine).map(toLinear) as [number, number, number];
+      gl.uniform3f(u("uBase"), ...base);
+    }
   };
   applyTheme();
 
@@ -223,7 +239,7 @@ function setup(
   });
   themeObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme"],
+    attributeFilter: ["data-theme", "data-look"],
   });
   const scheme = window.matchMedia("(prefers-color-scheme: dark)");
   const onScheme = () => {

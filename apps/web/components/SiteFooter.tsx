@@ -1,9 +1,9 @@
 "use client"
 
-import { XGlyph } from "@/components/PostEmbeds"
 import { Mark } from "@/components/SiteNav"
 import { BRAND_NAME } from "@/lib/brand"
-import { creator } from "@/lib/creator"
+import { addon } from "@/lib/addon"
+import { creator, project } from "@/lib/creator"
 import { cn } from "@/lib/ui"
 import Link from "next/link"
 import {
@@ -54,7 +54,7 @@ function Socket({ side, color, pinged, socketRef }: { side: "in" | "out"; color:
 
 function NodeHeader({ tint, children }: { tint: string; children: ReactNode }) {
   return (
-    <div className={cn("flex touch-none items-center gap-2 rounded-t-[7px] border-b border-line px-3.5 py-2.5", tint)}>
+    <div className={cn("flex touch-none items-center gap-2 card-radius-t border-b border-line px-3.5 py-2.5", tint)}>
       {children}
       <svg viewBox="0 0 10 16" aria-hidden="true" className="ml-auto h-3.5 w-2.5 text-subtle">
         {[3, 8, 13].flatMap((cy) => [
@@ -284,7 +284,7 @@ export function SiteFooter() {
       >
         <div
           className={cn(
-            "rounded-lg border bg-surface transition-shadow duration-200",
+            "card-radius border bg-surface transition-shadow duration-200",
             lifted
               ? "border-subtle shadow-[0_28px_60px_-20px_rgb(0_0_0_/_60%)]"
               : "border-line-strong shadow-[0_18px_40px_-24px_rgb(0_0_0_/_45%)]",
@@ -303,7 +303,7 @@ export function SiteFooter() {
         <div
           ref={stage}
           data-hot={hot || active !== null || undefined}
-          className="footer-stage relative flex flex-col gap-16 overflow-hidden rounded-xl border border-line p-5 sm:p-8 md:min-h-[440px] md:flex-row md:items-start md:justify-between"
+          className="footer-stage relative flex flex-col gap-6 overflow-hidden rounded-xl border border-line p-5 sm:p-8 md:min-h-[400px] md:flex-row md:items-start md:justify-between"
         >
           <div className="pointer-events-none absolute right-4 bottom-3 z-30 text-[12px] text-subtle sm:right-5 sm:bottom-4">
             {moved ? null : <span className={cn("transition-opacity duration-500", visible ? "opacity-100" : "opacity-0")}>Grab a node. Throw it.</span>}
@@ -312,7 +312,7 @@ export function SiteFooter() {
             <button
               type="button"
               onClick={tidy}
-              className="absolute right-3 bottom-3 z-30 cursor-pointer rounded-md border border-line-strong bg-surface px-2.5 py-1 text-[12px] text-muted transition-colors duration-150 hover:text-fg sm:right-4 sm:bottom-4"
+              className="absolute right-3 bottom-3 z-30 cursor-pointer card-radius border border-line-strong bg-surface px-2.5 py-1 text-[12px] text-muted transition-colors duration-150 hover:text-fg sm:right-4 sm:bottom-4"
             >
               Tidy up
             </button>
@@ -388,34 +388,55 @@ export function SiteFooter() {
 
           {draggable(
             "creator",
-            "max-w-[320px] self-end md:mt-24",
+            "max-w-[280px] self-end md:mt-24",
             <div onMouseEnter={() => setHot(true)} onMouseLeave={() => setHot(false)}>
               <NodeHeader tint="bg-[color-mix(in_oklab,var(--tree-geometry)_40%,var(--surface))]">
-                <span className="font-display text-[15px] font-semibold tracking-[-0.01em]">Creator</span>
+                <span className="font-display text-[15px] font-semibold tracking-[-0.01em]">Project</span>
               </NodeHeader>
-              <div className="flex flex-col gap-4 px-3.5 py-3.5">
-                <div className="relative -mx-3.5 px-3.5 text-[13px] text-subtle">
+              <div className="flex flex-col px-3.5 py-3.5">
+                <div className="relative -mx-3.5 px-3.5 pb-3 text-[13px] text-subtle">
                   <Socket side="in" color="bg-tree-geometry" pinged={visible} socketRef={inSocket} />
-                  Made by
+                  Links
                 </div>
-                <div>
-                  <p className="m-0 font-display text-[34px] font-semibold leading-none tracking-[-0.03em] text-fg">{creator.name}</p>
-                  <p className="mt-1.5 font-mono text-[13px] text-muted">@{creator.handle}</p>
+                <nav aria-label="Project" className="flex flex-col gap-1 text-[13px]">
+                  <a
+                    href={project.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-fg no-underline underline-offset-4 hover:underline"
+                  >
+                    Source code
+                  </a>
+                  <a
+                    href={addon.extensionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-fg no-underline underline-offset-4 hover:underline"
+                  >
+                    Blender add-on
+                  </a>
+                  <a
+                    href={project.issuesUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-fg no-underline underline-offset-4 hover:underline"
+                  >
+                    Report an issue
+                  </a>
+                </nav>
+                <div className="relative -mx-3.5 mt-3 border-t border-line px-3.5 pt-3 text-[12px] text-subtle">
+                  Built by{" "}
+                  <a
+                    href={creator.xUrl}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    onFocus={() => setHot(true)}
+                    onBlur={() => setHot(false)}
+                    className="text-muted no-underline underline-offset-4 hover:text-fg hover:underline"
+                  >
+                    @{creator.handle}
+                  </a>
                 </div>
-                <a
-                  href={creator.xUrl}
-                  target="_blank"
-                  rel="noopener noreferrer me"
-                  onFocus={() => setHot(true)}
-                  onBlur={() => setHot(false)}
-                  className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-fg px-3.5 py-2.5 text-[14px] font-medium text-bg no-underline transition-transform duration-150 ease-out-quart hover:-translate-y-px active:translate-y-0"
-                >
-                  <XGlyph className="size-4" />
-                  Follow on X
-                  <span aria-hidden="true" className="transition-transform duration-150 ease-out-quart group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                    ↗
-                  </span>
-                </a>
               </div>
             </div>,
             "[animation-delay:120ms]",

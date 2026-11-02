@@ -20,6 +20,12 @@ export function proxy(request: NextRequest) {
     requestHeaders.set("x-noodlebin-embed", "1")
     return NextResponse.next({ request: { headers: requestHeaders } })
   }
+  const lookMatch = request.nextUrl.pathname.match(/^\/look\/(a|b|c)(\/.*)?$/)
+  if (lookMatch) {
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set("x-noodlebin-look", lookMatch[1]!)
+    return NextResponse.next({ request: { headers: requestHeaders } })
+  }
   // Cookie presence only. /account validates the session, then redirects to the profile.
   if (request.nextUrl.pathname === "/account" && !getSessionCookie(request)) {
     return NextResponse.redirect(new URL("/sign-in", request.url))

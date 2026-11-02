@@ -36,7 +36,7 @@ function galleryHref(next: { tree?: string; q?: string; tag?: string; page?: num
 
 const PAGE_SIZE = 12;
 
-type GalleryParams = { tree?: string; q?: string; tag?: string; page?: string };
+export type GalleryParams = { tree?: string; q?: string; tag?: string; page?: string };
 
 export default function HomePage({
   searchParams,
@@ -55,12 +55,12 @@ export default function HomePage({
 
 function HomeHero() {
   return (
-    <section className="relative isolate">
-      <HeroShader className="absolute inset-0 -z-10 size-full" />
+    <section className="relative isolate border-b border-line-strong">
+      <HeroShader className="absolute inset-0 -z-10 size-full opacity-30" />
       <header
         className={cn(
           container,
-          "grid gap-x-12 gap-y-6 pb-16 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end",
+          "grid gap-x-12 gap-y-6 pb-12 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end",
         )}
       >
         <div>
@@ -72,14 +72,13 @@ function HomeHero() {
             values, links, frames, and groups intact.
           </p>
           <Link
-            className="group mt-6 inline-flex items-center gap-2 text-[12px] text-subtle no-underline transition-colors duration-150 hover:text-fg"
+            className="group mt-6 inline-flex flex-col items-start gap-1 text-[12px] text-subtle no-underline transition-colors duration-150 hover:text-fg"
             href={`/p/${HOMEPAGE_NOISE_SLUG}`}
           >
-            <span
-              className={treeDotClass("ShaderNodeTree")}
-              aria-hidden="true"
-            />
-            The dots behind this are a Blender shader node graph.
+            <span className="inline-flex items-center gap-1.5">
+              <span className={treeDotClass("ShaderNodeTree")} aria-hidden="true" />
+              The dots behind this are a Blender shader node graph.
+            </span>
             <span className="text-accent-fg underline-offset-4 group-hover:underline">
               Pull the nodes
             </span>
@@ -112,7 +111,7 @@ function GalleryLoading() {
   );
 }
 
-async function HomeGallery({ searchParams }: { searchParams: Promise<GalleryParams> }) {
+export async function HomeGallery({ searchParams }: { searchParams: Promise<GalleryParams> }) {
   const { tree = "", q = "", tag = "", page: pageRaw = "" } = await searchParams;
   const all = await allPublicPosts();
   const base = filterPosts(all, { tree_type: tree || null, q });
@@ -135,7 +134,7 @@ async function HomeGallery({ searchParams }: { searchParams: Promise<GalleryPara
               key={f.id}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] no-underline transition-colors duration-150",
+                "inline-flex items-center gap-2 pill-radius border px-3.5 py-1.5 text-[13px] no-underline transition-colors duration-150",
                 active
                   ? "border-fg bg-fg text-bg"
                   : "border-line text-muted hover:border-line-strong hover:text-fg",
@@ -165,7 +164,7 @@ async function HomeGallery({ searchParams }: { searchParams: Promise<GalleryPara
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-[12px] no-underline",
+                  "pill-radius border px-3 py-1 text-[12px] no-underline",
                   active ? "border-fg bg-fg text-bg" : "border-line text-muted hover:text-fg",
                 )}
               >
@@ -205,7 +204,7 @@ async function HomeGallery({ searchParams }: { searchParams: Promise<GalleryPara
         <nav aria-label="Pages" className="mt-4 flex items-center justify-center gap-3 text-[13px]">
           {current > 1 ? (
             <Link
-              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-fg no-underline hover:border-subtle"
+              className="card-radius border border-line-strong bg-surface px-3 py-1.5 text-fg no-underline hover:border-subtle"
               href={galleryHref({ tree, q, tag, page: current - 1 })}
             >
               Previous
@@ -218,7 +217,7 @@ async function HomeGallery({ searchParams }: { searchParams: Promise<GalleryPara
           </span>
           {current < pages ? (
             <Link
-              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-fg no-underline hover:border-subtle"
+              className="card-radius border border-line-strong bg-surface px-3 py-1.5 text-fg no-underline hover:border-subtle"
               href={galleryHref({ tree, q, tag, page: current + 1 })}
             >
               Next

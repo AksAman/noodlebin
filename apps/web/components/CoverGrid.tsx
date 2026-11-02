@@ -19,8 +19,8 @@ export function CoverGrid({ posts, showAuthor = true }: { posts: NoodleBinPost[]
           className="mb-10 animate-rise break-inside-avoid"
           style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
         >
-          <Link className="group block rounded-lg text-inherit no-underline" href={`/p/${post.slug}`}>
-            <div className="relative overflow-hidden rounded-lg bg-canvas ring-1 ring-line">
+          <Link className="group block card-radius text-inherit no-underline" href={`/p/${post.slug}`}>
+            <div className="relative overflow-hidden card-radius bg-canvas ring-1 ring-line">
               <div className="transition-transform duration-500 ease-out-quart group-hover:scale-[1.025]">
                 {post.cover_video && post.cover_url ? (
                   <CoverMedia url={post.cover_url} video className="block aspect-video w-full object-cover" />
